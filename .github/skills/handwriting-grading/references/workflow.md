@@ -13,19 +13,21 @@ offer skip for these stages. If a required action is declined, pause or stop.
 Configured attendance and selected paid/analysis/email/cleanup stages retain
 their applicable non-skippable approval and consent gates.
 
-Only selectable add-ons have required proceed-or-skip checkpoints. Show the
-complete [add-on checklist](../SKILL.md#required-task-checklist) on start/resume,
-then stop for each unresolved decision. Do not equate missing configuration, silence or defaults
-with a skip. Explain blocked dependencies, record each explicit answer in the
-existing private session/index and reuse it; valid existing outputs can be reused.
+Use grouped add-on menus from the [add-on checklist](../SKILL.md#required-task-checklist):
+preparation extras, review aids, post-approval outputs, and retention at finish.
+Offer each milestone menu once, not a skip question per step. Explain that an
+explicit multi-select submission declines unselected listed extras; silence,
+defaults or missing configuration do not. Record decisions once in the existing
+private session/index and reuse them. Unanswered extras do not block unrelated
+mandatory work. Explain blocked dependencies without downstream skip questions.
 Before reporting the workflow complete, core stages must be complete/current,
 never skipped; account for add-on decisions and pending work separately.
 Azure has no planner or choice-recording CLI; do not invent one.
 
 ## Supported stage flow
 
-1. **Answer sheets:** ask proceed with generation from a roster and DOCX before
-   scans, or skip; ask the teacher to verify identities and pagination before printing.
+1. **Answer sheets:** include generation from a roster and DOCX in the preparation
+   menu before scans; ask the teacher to verify identities and pagination before printing.
 2. **Azure profile and preflight:** inspect existing configurations and approvals
    first. Use known valid stage selections and read-only `discover-foundry` when
    deployment or pricing metadata is needed. Ask only for unresolved decisions

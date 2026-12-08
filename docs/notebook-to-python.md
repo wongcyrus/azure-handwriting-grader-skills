@@ -19,7 +19,8 @@ Copy `exam.yaml.template` to a private location and explicitly set:
 - Scan PDF, pages per student and human-confirmed shared layout/order.
 - Optional complete reviewed attendance; otherwise every roster entry is expected.
 - Rubric XLSX/DOCX, private output directory and optional answer-sheet DOCX.
-- Explicit pass threshold and equality policy if pass statistics/samples are desired.
+- Overall passing defaults to >= 40% of approved total marks, without rounding up.
+  Set both absolute pass threshold and equality policy only to override it.
 - `exam.model_config` if using optional paid embeddings during review; otherwise
   those commands look for an adjacent `config.yaml`.
 

@@ -28,7 +28,7 @@ Microsoft Agent Framework's job ended at the draft boundary in Part 2. From here
 
 ## 1. Offline `report` & `analytics` (zero AI cost)
 
-- **`report`**: Produces `score_report.xlsx`, `details_score_report.xlsx` (retaining both reviewed `Answers`/`Reasoning` and raw `AnswersRaw`/`ReasoningRaw` audit columns so post-hoc audits can compare AI vs. teacher edits), individual marked PDFs (`<ID>_<NAME>_script-00001.pdf` preserving leading zeroes and Unicode), `all.pdf`, and stratified `sampleOfN.pdf` (top/middle/bottom scripts, plus `sampleOfN_only_pass.pdf` when a pass policy is configured).
+- **`report`**: Produces `score_report.xlsx`, `details_score_report.xlsx` (retaining both reviewed `Answers`/`Reasoning` and raw `AnswersRaw`/`ReasoningRaw` audit columns so post-hoc audits can compare AI vs. teacher edits), individual marked PDFs (`<ID>_<NAME>_script-00001.pdf` preserving leading zeroes and Unicode), `all.pdf`, and stratified `sampleOfN.pdf` (top/middle/bottom scripts, plus `sampleOfN_only_pass.pdf` when enough students pass under the default >= 40% rule or an explicit exam policy).
 - **`analytics`**: Computes `statistics.xlsx` (Overall, Class, and Question sheets with Mean, Median, Sample SD, IQR, Min/Max, per-question facility & discrimination indices) and Matplotlib `question-boxplots-*.png` (1.5-IQR whiskers, outliers, up to 20 questions per chart) using Python's `statistics` module—never an LLM:
 
 ```python
@@ -40,7 +40,10 @@ def describe(scores):
     ]
 ```
 
-If no pass policy is configured, pass-rate cells stay blank rather than inventing a threshold or defaulting to zero.
+New overall/class pass statistics default to >= 40% of approved total marks;
+explicit exam policies override this. Per-question pass statistics remain opt-in.
+The saved workbook illustrated below predates this default and retains its
+original blank pass statistics; historical artifacts are not rewritten.
 
 ![Overall and question statistics rendered from the existing workbook.](media/20-statistics.png)
 

@@ -23,20 +23,29 @@ stages or applicable safety gates. Explain the required action or ask which
 supported route to use, such as rubric import versus extraction. If the user
 declines a required action or its cost, pause or stop; do not continue past it.
 
-For each unresolved add-on, use the available structured question tool:
-**"Proceed with [add-on] ([purpose]; offline/paid), or skip it?"**
-Wait for an explicit answer; do not preselect proceed or infer skip from silence,
-"next step", a default, an existing artifact or missing configuration.
-On resume, an earlier add-on checkpoint without a recorded decision is still unresolved:
-offer it at the next safe boundary. For valid existing outputs, offer reuse as
-proceed; never rerun approved work just to fill the checklist.
+Use grouped add-on menus, not a skip question at every step. Announce and carry
+out required stages subject to their gates; ask a route question only when the
+supported route is genuinely unresolved, never whether to skip the stage.
+Offer extras together through the available structured question tool at four
+milestones: preparation (printing, attendance setup, fact-checking), before score
+review (grouping), after score approval (outputs), and finish (retention).
+Explain purpose, offline/paid status and prerequisites in the menu.
+Wait for an explicit menu response; do not preselect proceed or infer skip from
+silence, "next step", a default, an existing artifact or missing configuration.
+For multi-select menus, say "Select the extras you want; submitting declines the
+other listed extras." Only an explicit submission has that meaning.
+Reuse recorded decisions on resume; do not ask settled questions again or turn
+missed earlier extras into a mandatory catch-up questionnaire. Unresolved extras
+do not block unrelated core work or completion of a narrowly scoped request.
+For valid existing outputs, offer reuse; never rerun approved work for a checklist.
 
 Record each actual decision and reuse it on resume. A bulk "skip remaining tasks"
 applies only to listed selectable add-ons, never core stages or applicable gates.
-After listing exactly which add-ons it covers, record each explicit skip.
+After listing exactly which add-ons it covers, record the menu decisions once.
 Explain unmet prerequisites instead of silently dropping dependent tasks.
-Skipping AI feedback does not silently skip Word/PPT or infographics: explain
-the dependency and obtain a decision to skip those too or revisit AI feedback.
+If AI feedback is declined, mark dependent Word/PPT and infographics unavailable
+unless current approved analysis can be reused. Do not start a chain of extra
+skip questions or invent a teacher decision for blocked dependencies.
 Never skip required identity checks, human approvals or safety gates to continue.
 Selecting proceed is not paid consent, approval, email dispatch or deletion
 permission; all separate gates remain mandatory.
@@ -51,6 +60,11 @@ report only that stage complete; its prerequisites still cannot be bypassed.
 
 Reuse valid current evidence rather than repeating completed work; reuse is not
 skipping. These requirements apply to the requested stage and its dependencies.
+
+The overall pass rule defaults to **40% of the approved total marks, with equality
+passing (`>=`)**. State this default; do not make entering a threshold another
+mandatory question. An explicit exam pass policy overrides it; settle overrides
+before approvals. Per-question thresholds remain opt-in, not inferred.
 
 | Core stage | Required action |
 |---|---|
@@ -74,8 +88,10 @@ skipping. These requirements apply to the requested stage and its dependencies.
 These are selectable add-ons: offering each is mandatory, execution is not.
 The core stages and applicable gates above are not part of this skip menu.
 
-Show every row, not just command names or a general "anything else?" question.
-Offer each unresolved decision at its checkpoint and wait for the user's answer.
+Show the available rows together in the milestone menus above, not just command
+names or a general "anything else?" question. This is a feature catalogue, not
+a questionnaire to repeat per step. Defer unanswered extras without blocking
+unrelated core work; do not silently skip or enable extras.
 
 | Selectable add-on | Required decision and checkpoint |
 |---|---|
@@ -283,7 +299,7 @@ output links directly; do not hide stage failures.
       verified rates. This does not confirm availability, quota or capabilities.
       The canonical checked-in alternative is the root
       [model template](../../../model-config.yaml.template), not an `example/` copy.
-3. Ask the required printable answer-sheet proceed-or-skip decision. If selected,
+3. Include printable answer sheets in the preparation menu. If selected,
    read `references/answer-sheets.md` and run that independent stage before scans.
 4. Run preflight checks:
    `handwriting-grader preflight --exam /path/to/exam.yaml`.
