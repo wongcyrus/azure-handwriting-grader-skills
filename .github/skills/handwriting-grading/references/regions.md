@@ -3,7 +3,8 @@
 ## Prerequisites
 
 - Successful offline preflight for input validation. There is no required
-  scan-marker stage, heuristic orientation/order check or automatic alignment.
+  scan-marker stage or heuristic orientation/order check. Registration runs
+  during new-run grading against approved page images, not during region setup.
 - **Approved rubric (`output_dir/rubric/rubric.xlsx` + `approval.json`)**: Always extract/import
   and approve the rubric (`approve-rubric --confirm-reviewed`) before running `suggest-regions`
   so Azure OpenAI receives the finalized list of question IDs and does not waste calls or miss sub-questions.
@@ -43,10 +44,28 @@
 
 ## Scan and crop review
 
-Review the first script's orientation and page order when approving regions.
-Newly rendered grading images are preserved byte-for-byte: no automatic rotation,
-reordering or alignment. Basic input, page-count, dimension and approval validation
-remains; these checks do not prove all scans are complete or correctly ordered.
+New-run grading registers rendered page copies to the approved layout before
+cropping or model calls, using four-quadrant FFT phase correlation and subpixel
+similarity fitting. At least three reliable quadrants must agree; confidence,
+convergence and final image agreement are checked. Uncertainty stops with exact
+PDF page and script numbers before model calls. Sparse, blank or faint pages
+without enough reliable landmarks stop even when filtered ink maps are identical.
+Registration does not flip or reorder pages or correct perspective.
+
+Canvas normalization is bounded to output/input scale factors 0.9–1.1 and at
+most 1% relative aspect-ratio difference. Additional content scale is limited
+to 0.90–1.10, rotation to 5 degrees and translation to the smaller of 150 pixels
+or 10% of the shorter page side. Changes outside these bounds require source
+inspection, not blind stretching or another paid request. Alignment cannot recover
+clipped data or prove scans are complete or correctly ordered. Review the first
+script's orientation and page order when approving regions.
+
+The source PDF and approved `regions/images/` remain unchanged. New runs preserve
+raw rendered pages in `grading/original-images/`, registered copies in
+`grading/images/`, and per-page transformations, confidence and hashes in
+`grading/scanner-alignment.json`, under the output directory. Review and recovery
+validate this evidence. Retries and child regrading reuse saved grading images
+(including legacy originals); they do not silently realign existing runs.
 
 After region confirmation, extract all students' ID/CLASS/NAME metadata before
 scanning or grading any answers. IDs must be nonempty, unique and exactly cover
@@ -69,9 +88,10 @@ For separately reviewed answer-crop changes, see [child regrading](regrading.md)
 Teacher identity and score review remain required.
 
 Source corrections require a fresh output directory, preparation, review and
-approvals. Existing images, including older aligned images, and approval-bound
-evidence are never silently regenerated or modified. Restore missing evidence
-only from a verified exact backup with permission.
+approvals. Preserve existing `regions/images/`, `grading/images/`,
+`grading/original-images/` and `grading/scanner-alignment.json` evidence; never
+silently regenerate or modify it. Restore missing evidence only from a verified
+exact backup with permission.
 
 ## Limits
 

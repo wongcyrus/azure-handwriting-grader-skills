@@ -53,6 +53,9 @@ class RegradingTests(unittest.TestCase):
             draw = ImageDraw.Draw(img)
             for y_off in range(2, 100, 6):
                 draw.line([(0, y_off), (200, y_off)], fill="black", width=2)
+            for box in ((10, 220, 80, 290), (120, 220, 190, 290)):
+                draw.rectangle(box, outline="black", width=2)
+                draw.text((box[0] + 5, box[1] + 5), "Form", fill="black")
             draw.text((10, 120), f"Page {idx}", fill="black")
             draw.rectangle((15, 5, 23, 12), fill="white")
             draw.line((16, 6, 16 + idx * 5, 11), fill="black", width=2)
@@ -97,6 +100,22 @@ class RegradingTests(unittest.TestCase):
         book.save(self.parent / "review.xlsx")
         book.close()
         approve_grading(self.config, self.root, self.exam)
+
+    def test_child_lineage_rejects_parent_alignment_tampering_and_recovers(self):
+        from handwriting_grader.grade_review import verify_grading_run
+
+        child = regrade(self.config, self.root, self.exam, "alignment-child", None, "Q1",
+                        self.models, "endpoint", "v1", provider_factory=FakeGrader)
+        for name in ("0.jpg", "1.jpg"):
+            self.assertEqual((child / "grading" / "images" / name).read_bytes(),
+                             (self.parent / "images" / name).read_bytes())
+        evidence = self.parent / "scanner-alignment.json"
+        original = evidence.read_bytes()
+        evidence.write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "Scanner alignment evidence changed"):
+            verify_grading_run(self.config, self.root, self.exam, run_id="alignment-child")
+        evidence.write_bytes(original)
+        verify_grading_run(self.config, self.root, self.exam, run_id="alignment-child")
 
     def test_batch_cache_aliases_reach_child_preview_and_manifest(self):
         from handwriting_grader.regrading import inspect_regrade

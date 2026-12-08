@@ -7,11 +7,12 @@ Prepared 24 November 2026 using the existing cleared example and saved reports.
 ## Workflow update — 27 November 2026
 
 The current [reviewed workflow](../../README.md#reviewed-workflow) replaces the
-old scan heuristic/marker gate and automatic alignment with an all-student
-metadata-only ID gate before answers. Parts 1–3 below reflect that change.
+old scan heuristic/marker gate with an all-student metadata-only ID gate before
+answers. Current grading also performs bounded offline registration before model
+calls; uncertainty stops processing. Parts 1–3 describe the reviewed workflow.
 Saved screenshots, console captures, source snippets, diagrams, provenance and
 Word exports remain historical evidence, not current commands or new validation.
-In particular, old scan-check captures and alignment snippets must not be used
+In particular, old scan-check captures and historical alignment snippets must not be used
 to diagnose current scans or as required approval evidence. Regenerate publication
 exports only through a separately reviewed editorial task; no student outputs
 were read or regenerated for this workflow update.

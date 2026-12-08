@@ -310,8 +310,9 @@ and obtain consent before adding `--confirm-cost`. In-flight requests can
 repeat and be billed; completed failures still need manual review. Older
 checkpoints and runs with existing review workbooks cannot be resumed.
 Source changes require a fresh output directory, preparation, review and approvals.
-Newly rendered images remain byte-for-byte unchanged; no automatic alignment,
-rotation, reordering or silent regeneration of approval-bound evidence.
+Bounded registration preserves raw renders separately from registered images and
+hash-bound alignment evidence; it never reorders pages or silently regenerates
+approval-bound evidence. Uncertain pages stop before model calls.
 Investigate any stale `processing.lock` and never remove a live lock.
 Optional OCR/grading/moderation, annotation, rubric-extraction and analytics
 caches contain sensitive data.

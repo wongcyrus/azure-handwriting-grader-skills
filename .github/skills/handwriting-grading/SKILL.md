@@ -307,10 +307,11 @@ output links directly; do not hide stage failures.
 5. Fix reported errors with the user's input and rerun. A successful preflight
    does not verify scan order, leading zeroes, rubric contents, credentials,
    model access or approval.
-   There is no required scan-marker stage, heuristic orientation/order check or
-   automatic alignment. Basic input, page-count, dimension and approval validation
-   remains. Review orientation, page order and layout during region approval.
-   Never automatically rotate or reorder pages. Source corrections require a new
+   There is no required scan-marker stage or heuristic orientation/order check.
+   Review orientation, page order and layout during region approval. Before grading,
+   bounded offline registration matches each page to its approved layout; uncertain
+   pages stop with PDF page and script numbers before model calls. It does not
+   reorder pages or replace human review. Source corrections require a new
    output directory, preparation, review and approvals; preserve existing evidence,
    never silently regenerate it.
    If attendance is configured, read `references/attendance.md` and obtain
@@ -337,10 +338,10 @@ output links directly; do not hide stage failures.
       page, and approve. Alternatively, after manual or programmatic edits to
       `annotations.json`, approve with:
       `handwriting-grader approve-regions --exam /path/to/exam.yaml --confirm-reviewed`.
-   d. **Unchanged images and crop recovery**:
-      Newly rendered images are preserved byte-for-byte, with no automatic
-      alignment, rotation or reordering. Inspect clipped or shifted crops in
-      full-page views; follow reviewed-box recovery in `references/regions.md`.
+   d. **Scanner registration and crop recovery**:
+      Preserve the PDF, approved region images and raw renders. Grading saves
+      hash-bound raw and registered images and alignment evidence. Inspect clipped
+      or shifted crops in full-page views; follow `references/regions.md`.
 8. For grading, reporting and AI analysis read `references/grading.md`.
    Obtain the specified human confirmations; never infer approval.
    - For current Azure prices, read `references/pricing.md`. Use discovered resource

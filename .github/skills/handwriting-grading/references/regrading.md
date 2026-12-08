@@ -23,8 +23,9 @@ identity/score review. See [grading](grading.md) for private source PDF page/scr
 diagnostics and separately cost-consented original-run metadata recovery.
 Do not treat `grading/id-check.json` as approval or skip child identity/score
 review: roster consistency cannot prove identity correctness or other pages'
-order/completeness. No automatic alignment, rotation, reordering or silent
-regeneration of saved images is part of regrading.
+order/completeness. Regrading reuses validated saved images, including legacy
+originals, and parent lineage; it does not realign, reorder or silently
+regenerate saved images.
 
 ## Optional replacement rubric
 

@@ -82,10 +82,11 @@ Absences are **never** inferred from missing PDF pages or blank OCR. If `attenda
 
 A passing `preflight` cannot tell if Script 1 was fed into the scanner upside-down. If you draw bounding boxes on an upside-down Script 1, every downstream crop for the entire class will be wrong.
 
-The former scan heuristic and required marker gate are removed; there is no
-automatic alignment, rotation or reordering. Basic input, page-count, dimension
-and approval checks remain. Newly rendered images are preserved byte-for-byte.
-Review orientation and within-script page order when approving regions.
+The former scan heuristic and required marker gate are removed. Before grading
+model calls, bounded offline registration matches pages to approved layouts and
+stops on uncertainty with page/script diagnostics. Raw and registered images and
+hash-bound evidence are saved separately. Review orientation and within-script
+page order; registration does not reorder pages or replace human review.
 
 After region confirmation and explicit grading cost/data consent, extract all
 students' metadata (ID/CLASS/NAME only), without scanning or grading answers.
@@ -240,8 +241,8 @@ display_box = (
 
 *Figure 9. Reconstructed Q3 crop (`1191 × 254` px) showing a second line ("hand-on") that the historical transcription missed.*
 
-Scanner drift is handled by human crop/full-page inspection, not automatic
-alignment. Review and approve corrected boxes before separately cost-consented
+Scanner drift receives bounded registration before grading, but still requires
+human crop/full-page inspection. Review and approve corrected boxes before separately cost-consented
 metadata or question recovery. Existing page images and approval-bound evidence
 are not silently regenerated; correcting the source requires a fresh run.
 

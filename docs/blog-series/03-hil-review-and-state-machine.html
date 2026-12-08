@@ -243,7 +243,7 @@ except FileExistsError as exc:
 <tr>
 <td><strong>Transient 429/504/5xx or reviewed crop corrections</strong></td>
 <td>Preview <code>retry-grading</code>, then separately consent to <code>--confirm-cost</code></td>
-<td>Isolates <code>grading_failed=True</code> / moderation errors; supports <code>--re-ocr-id</code>, <code>--re-ocr-metadata</code>, <code>--question Q</code> while preserving manual marks. Metadata-first originals recheck IDs before answers; legacy/child retries retain their reviewed identity workflow. No automatic alignment, rotation or reordering; source changes require fresh preparation, review and approvals.</td>
+<td>Isolates <code>grading_failed=True</code> / moderation errors; supports <code>--re-ocr-id</code>, <code>--re-ocr-metadata</code>, <code>--question Q</code> while preserving manual marks. Metadata-first originals recheck IDs before answers; legacy/child retries retain their reviewed identity workflow. Recovery reuses saved registered images without reordering; source changes require fresh preparation, review and approvals.</td>
 </tr>
 <tr>
 <td><strong>Rubric or crop change on 1 question</strong></td>

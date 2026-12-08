@@ -198,11 +198,12 @@ region editor, draw or correct each box, save, review every page, and approve.
 Optional `suggest-regions` and DOCX `extract-rubric` use Azure OpenAI; preview
 their target and obtain consent before adding `--confirm-cost`.
 
-There is no required scan-marker stage, heuristic orientation/order check or
-automatic page alignment. Input, page-count, dimensions and approval checks
-remain. Review the first script's orientation, order and boxes during region
-approval. Newly rendered images are preserved byte-for-byte, never automatically
-rotated, reordered or aligned. Correcting source inputs requires a fresh output
+There is no required scan-marker stage or heuristic orientation/order check.
+Review the first script's orientation, order and boxes during region approval.
+Before model calls, bounded offline registration matches scans to approved pages;
+uncertain pages stop with page/script diagnostics. The source PDF, approved region
+images and raw renders are preserved; registered images and hash-bound evidence
+are saved separately. Registration does not reorder pages or replace human review. Correcting source inputs requires a fresh output
 directory, preparation, review and approvals; never silently regenerate evidence.
 
 Preview grading first:

@@ -93,8 +93,9 @@ same gate. Child regrading retains current human-approved parent identity lineag
 not new raw-OCR identity guesses, and requires fresh child identity/score review.
 Completed legacy/child retries retain their existing reviewed identity workflow.
 Source changes require a fresh output directory, preparation, review
-and approvals. Newly rendered images are preserved byte-for-byte, without
-automatic alignment, rotation or reordering; never silently regenerate evidence.
+and approvals. Bounded registration preserves raw renders and hash-bound registered
+images separately. Uncertain pages stop before model calls; never reorder pages
+or silently regenerate evidence.
 
 A completed run with failed marks or moderation errors uses
 `retry-grading --exam /private/exam.yaml` (preview), then `--confirm-cost` only after

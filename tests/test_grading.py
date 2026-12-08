@@ -16,7 +16,7 @@ import urllib.request
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import yaml
 from openpyxl import Workbook, load_workbook
@@ -30,7 +30,7 @@ from handwriting_grader.advanced import create_analysis
 from handwriting_grader.analytics import question_boxplots, question_passing_policy
 from handwriting_grader.cli import check_exam, main
 from handwriting_grader.grade_review import approve_grading, read_approved_grading, validate_review
-from handwriting_grader.grading import AzureGrader, approved_inputs, grade_exam, resume_grading, retry_grading, safe_append
+from handwriting_grader.grading import AzureGrader, approved_inputs, grade_exam, render_scripts, resume_grading, retry_grading, safe_append
 from handwriting_grader.regions import atomic_json, file_hash, prepare_regions, verify_run
 from handwriting_grader.reporting import passing_policy, passing_rows, report_rows, sample_rows, write_workbooks
 from handwriting_grader.rubric import approve_rubric, import_rubric, write_rubric
@@ -261,6 +261,184 @@ class GradingTests(unittest.TestCase):
     def run_grading(self, provider=FakeGrader):
         return grade_exam(self.config, self.root, self.exam, self.models, "https://test.openai.azure.com", "v1",
                           self.summary, provider_factory=provider)
+
+    def test_grading_preserves_original_scans_and_retry_uses_registered_images(self):
+        rendered = {}
+        metadata_fields = []
+
+        class RecordingGrader(FakeGrader):
+            def ocr(self, image, field):
+                metadata_fields.append(field)
+                return super().ocr(image, field)
+
+        def capture_rendered_pages(*args):
+            pages = render_scripts(*args)
+            rendered.update({f"{index}.jpg": page.read_bytes() for index, page in enumerate(pages)})
+            return pages
+
+        with patch("handwriting_grader.grading.render_scripts", side_effect=capture_rendered_pages):
+            target = self.run_grading(RecordingGrader)
+        results = json.loads((target / "results.json").read_text())
+        self.assertTrue(results["completed"])
+        self.assertEqual([row["id_ocr"] for row in results["scripts"]], ["001", "002"])
+        self.assertEqual(metadata_fields.count("ID"), 2)
+        for name, original in rendered.items():
+            self.assertEqual((target / "images" / name).read_bytes(), original)
+            self.assertEqual((target / "original-images" / name).read_bytes(), original)
+        manifest = json.loads((target / "manifest.json").read_text())
+        self.assertEqual(
+            manifest["image_sha256"],
+            [file_hash(target / "images" / name) for name in rendered],
+        )
+
+        retry_grading(
+            self.config, self.root, self.exam, self.summary,
+            provider_factory=RecordingGrader, re_ocr_fields=["ID"],
+        )
+        self.assertEqual(metadata_fields.count("ID"), 4)
+        for name, original in rendered.items():
+            self.assertEqual((target / "images" / name).read_bytes(), original)
+
+    def test_scanner_size_correction_preserves_raw_evidence_and_source_pdf(self):
+        images = self.root / "output" / "regions" / "images"
+        scanned = self.root / "scanner-size.jpg"
+        with Image.open(images / "0.jpg") as image:
+            size = image.size
+            image.resize((image.width + 1, image.height), Image.Resampling.LANCZOS).save(scanned, quality=95)
+        original_pdf_hash = file_hash(self.root / "scan.pdf")
+        pages = [images / "0.jpg", images / "1.jpg", scanned, images / "1.jpg"]
+        with patch("handwriting_grader.grading.render_pdf_to_images", return_value=pages):
+            target = self.run_grading()
+        self.assertEqual((target / "original-images" / "2.jpg").read_bytes(), scanned.read_bytes())
+        self.assertEqual(file_hash(self.root / "scan.pdf"), original_pdf_hash)
+        with Image.open(target / "images" / "2.jpg") as corrected:
+            self.assertEqual(corrected.size, size)
+        report = json.loads((target / "scanner-alignment.json").read_text())
+        self.assertTrue(report["pages"][2]["corrected"])
+        self.assertEqual(report["pages"][2]["source_size"], [size[0] + 1, size[1]])
+        self.assertTrue(json.loads((target / "results.json").read_text())["completed"])
+
+    def test_shifted_page_is_registered_before_grading_without_changing_sources(self):
+        images = self.root / "output" / "regions" / "images"
+        shifted_path = self.root / "shifted.jpg"
+        reference_hash = file_hash(images / "0.jpg")
+        with Image.open(images / "0.jpg") as image:
+            shifted = image.transform(image.size, Image.Transform.AFFINE,
+                                      (1, 0, -8, 0, 1, -12), fillcolor="white")
+            shifted.save(shifted_path, quality=95)
+        source = shifted_path.read_bytes()
+        pages = [images / "0.jpg", images / "1.jpg", shifted_path, images / "1.jpg"]
+        with patch("handwriting_grader.grading.render_pdf_to_images", return_value=pages):
+            target = self.run_grading()
+        report = json.loads((target / "scanner-alignment.json").read_text())
+        self.assertTrue(report["pages"][2]["corrected"])
+        self.assertAlmostEqual(report["pages"][2]["translation"][0], -8, delta=3)
+        self.assertAlmostEqual(report["pages"][2]["translation"][1], -12, delta=3)
+        self.assertEqual((target / "original-images" / "2.jpg").read_bytes(), source)
+        self.assertNotEqual((target / "images" / "2.jpg").read_bytes(), source)
+        self.assertEqual(file_hash(images / "0.jpg"), reference_hash)
+
+    def test_uncertain_scanner_correction_stops_before_model_calls(self):
+        images = self.root / "output" / "regions" / "images"
+        blank = self.root / "unrecognizable.jpg"
+        with Image.open(images / "1.jpg") as image:
+            Image.new("RGB", image.size, "white").save(blank)
+        pages = [images / "0.jpg", images / "1.jpg", images / "0.jpg", blank]
+        provider = Mock()
+        with patch("handwriting_grader.grading.render_pdf_to_images", return_value=pages):
+            with self.assertRaisesRegex(ValueError, r"uncertain at PDF page 4 \(Script #2\)"):
+                self.run_grading(provider)
+        provider.assert_not_called()
+        self.assertFalse((self.root / "output" / "grading").exists())
+
+    def test_scanner_without_landmarks_stops_before_model_calls(self):
+        from PIL import ImageDraw
+
+        regions = self.root / "output" / "regions"
+        images = regions / "images"
+        with Image.open(images / "1.jpg") as image:
+            size = image.size
+        Image.new("RGB", size, "white").save(images / "1.jpg")
+        manifest_path = regions / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["pages"][1]["sha256"] = file_hash(images / "1.jpg")
+        atomic_json(manifest_path, manifest)
+        for width_delta in (0, 1):
+            for faint in (False, True):
+                with self.subTest(width_delta=width_delta, faint=faint):
+                    scan = Image.new("RGB", (size[0] + width_delta, size[1]), "white")
+                    if faint:
+                        ImageDraw.Draw(scan).rectangle((40, 100, 200, 300), fill=(230, 230, 230))
+                    path = self.root / "faint-scan.jpg"
+                    scan.save(path, quality=100)
+                    pages = [images / "0.jpg", path, images / "0.jpg", images / "1.jpg"]
+                    provider = Mock()
+                    with patch("handwriting_grader.grading.render_pdf_to_images", return_value=pages):
+                        with self.assertRaisesRegex(ValueError, r"uncertain at PDF page 2 \(Script #1\).*fewer than three"):
+                            self.run_grading(provider)
+                    provider.assert_not_called()
+                    self.assertFalse((self.root / "output" / "grading").exists())
+
+    def test_scanner_evidence_must_match_images_before_model_calls(self):
+        def change_registered_page(*args):
+            pages = render_scripts(*args)
+            pages[-1].write_bytes(b"changed after registration")
+            return pages
+
+        provider = Mock()
+        with patch("handwriting_grader.grading.render_scripts", side_effect=change_registered_page):
+            with self.assertRaisesRegex(ValueError, "Scanner alignment evidence does not match"):
+                self.run_grading(provider)
+        provider.assert_not_called()
+        self.assertFalse((self.root / "output" / "grading").exists())
+
+    def test_scanner_evidence_changes_block_review_and_recovery(self):
+        from handwriting_grader.grade_review import verify_grading_run
+
+        target = self.run_grading()
+        original = target / "original-images" / "0.jpg"
+        saved = original.read_bytes()
+        original.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "original scanner image changed"):
+            verify_grading_run(self.config, self.root, self.exam)
+        provider = Mock()
+        with self.assertRaisesRegex(ValueError, "original scanner image changed"):
+            retry_grading(self.config, self.root, self.exam, self.summary,
+                          provider_factory=provider, re_ocr_fields=["ID"])
+        provider.assert_not_called()
+        original.write_bytes(saved)
+        registered = target / "images" / "0.jpg"
+        saved_registered = registered.read_bytes()
+        registered.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "grading image changed"):
+            verify_grading_run(self.config, self.root, self.exam)
+        registered.write_bytes(saved_registered)
+        report = target / "scanner-alignment.json"
+        saved_report = report.read_bytes()
+        report.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Scanner alignment evidence changed"):
+            verify_grading_run(self.config, self.root, self.exam)
+        report.write_bytes(saved_report)
+        verify_grading_run(self.config, self.root, self.exam)
+        retry_grading(self.config, self.root, self.exam, self.summary,
+                      provider_factory=FakeGrader, re_ocr_fields=["ID"])
+
+    def test_grading_still_validates_rendered_page_count_and_dimensions(self):
+        images = self.root / "output" / "regions" / "images"
+        bad_page = self.root / "wrong-size.jpg"
+        Image.new("RGB", (10, 10), "white").save(bad_page)
+        cases = [
+            ([images / "0.jpg"], "Rendered PDF page count changed"),
+            ([images / "0.jpg", images / "1.jpg", bad_page, images / "1.jpg"],
+             "different dimensions"),
+        ]
+        for pages, error in cases:
+            with self.subTest(error=error):
+                provider = Mock()
+                with patch("handwriting_grader.grading.render_pdf_to_images", return_value=pages):
+                    with self.assertRaisesRegex(ValueError, error):
+                        self.run_grading(provider)
+                provider.assert_not_called()
 
     def test_batch_cache_aliases_reach_preview_and_grading_manifest(self):
         settings = yaml.safe_load(self.models.read_text())

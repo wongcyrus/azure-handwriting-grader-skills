@@ -49,11 +49,10 @@ Historically, PDF-to-image conversion required calling Poppler's external `pdfto
 - macOS (`x86_64`, Apple Silicon `arm64`)
 
 ### 3.2 Dimension Parity Verification
-The pipeline enforces strict dimension matching:
-```python
-if image.size != (layout["width"], layout["height"]):
-    raise ValueError("A scanned page has different dimensions from its approved layout")
-```
+Before model calls, bounded offline registration normalizes small canvas-size
+differences and estimates translation, rotation and content scale against the
+approved page. It requires at least three reliable landmarks and stops on
+uncertainty. Raw and registered images and hash-bound evidence are preserved.
 At 200 DPI (`scale = 200 / 72.0`), dimensions depend on page geometry and renderer.
 Verify rendered dimensions against approved layouts; do not infer identical
 output from a prior provider's sample PDF. Original student/example documents

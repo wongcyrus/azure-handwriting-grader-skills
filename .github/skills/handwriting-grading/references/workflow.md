@@ -41,9 +41,10 @@ Azure has no planner or choice-recording CLI; do not invent one.
    Configuration approval never substitutes
    for stage-specific paid consent. When attendance is configured, review and approve the
    complete list separately; see `attendance.md`.
-   No required scan-marker stage, heuristic orientation/order check or automatic
-   alignment remains. Preserve newly rendered images byte-for-byte; never
-   automatically rotate or reorder them. Source corrections require a fresh
+   No required scan-marker stage or heuristic orientation/order check remains.
+   Grading performs bounded offline registration before model calls; uncertainty
+   stops with page/script diagnostics. Preserve raw and registered evidence;
+   registration does not reorder pages or replace human review. Source corrections require a fresh
    output directory, preparation, review and approvals, not silent regeneration.
 3. **Rubric:** extract the scheme and have a teacher approve questions,
    answers and maximum marks.

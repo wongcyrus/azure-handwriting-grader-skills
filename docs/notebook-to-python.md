@@ -39,7 +39,7 @@ structured outputs, embedding/image/search support and current regional rates.
 | Prior workflow task | Azure CLI task and decision |
 |---|---|
 | Printable personalized answer sheets | `answer-sheets`; local LibreOffice conversion, retained PDFs/mapping/combined PDF. Inspect pagination before printing. |
-| Validate inputs | Offline `preflight`; basic input/page-count/dimension/approval checks remain. No heuristic orientation/order check or automatic alignment. Review scans manually; source corrections require fresh preparation, review and approvals. |
+| Validate inputs | Offline `preflight`; basic input/page-count/dimension/approval checks remain. No heuristic orientation/order check. Bounded offline registration stops uncertain pages before model calls; review scans manually; source corrections require fresh preparation, review and approvals. |
 | Account for absences | `prepare-attendance`, review all statuses, `approve-attendance --confirm-reviewed`. Never infer absences. |
 | Marking scheme | `import-rubric` for validated XLSX or paid `extract-rubric` for DOCX. Review every question and mark, then `approve-rubric`. |
 | Optional fact check | Paid `verify-rubric` with Azure hosted `web_search` where supported. Check sources manually; does not approve the rubric. |
