@@ -7,6 +7,13 @@ are available in a released version. Use `grading.md`, `regions.md`,
 
 ## Decisions and prerequisites
 
+The skill's [core stages](../SKILL.md#non-skippable-core-stages) and applicable
+safety gates are non-skippable. Only selectable add-ons in the
+[decision checklist](../SKILL.md#required-task-checklist) have required proceed-or-skip
+checkpoints. Show both categories on start/resume; never offer skip for required
+work. Silence, defaults and missing configuration are not add-on skips.
+Declining a required action pauses/stops the workflow, not its safety gates.
+
 Before creating or modifying an exam run, ask the teacher to supply and
 confirm:
 

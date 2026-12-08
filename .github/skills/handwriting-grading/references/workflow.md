@@ -4,12 +4,33 @@ Answer sheets, preflight, rubric extraction and optional search-grounded
 review, region review, grading, reports, AI analysis and gated distribution
 are implemented. Formatting and cache coverage differ from the notebooks.
 
-1. **Answer sheets:** optionally generate from a roster and DOCX before scans;
-   ask the teacher to verify identities and pagination before printing.
+## Required stages and add-on decisions
+
+Follow the [non-skippable core stages](../SKILL.md#non-skippable-core-stages):
+input validation, rubric approval, region approval, the metadata identity gate,
+grading, and human score review/approval. Reuse valid current evidence; do not
+offer skip for these stages. If a required action is declined, pause or stop.
+Configured attendance and selected paid/analysis/email/cleanup stages retain
+their applicable non-skippable approval and consent gates.
+
+Only selectable add-ons have required proceed-or-skip checkpoints. Show the
+complete [add-on checklist](../SKILL.md#required-task-checklist) on start/resume,
+then stop for each unresolved decision. Do not equate missing configuration, silence or defaults
+with a skip. Explain blocked dependencies, record each explicit answer in the
+existing private session/index and reuse it; valid existing outputs can be reused.
+Before reporting the workflow complete, core stages must be complete/current,
+never skipped; account for add-on decisions and pending work separately.
+Azure has no planner or choice-recording CLI; do not invent one.
+
+## Supported stage flow
+
+1. **Answer sheets:** ask proceed with generation from a roster and DOCX before
+   scans, or skip; ask the teacher to verify identities and pagination before printing.
 2. **Azure profile and preflight:** inspect existing configurations and approvals
    first. Use known valid stage selections and read-only `discover-foundry` when
    deployment or pricing metadata is needed. Ask only for unresolved decisions
-   required by the current stage; defer optional embedding and image settings.
+   required by the current stage; offer embedding and image tasks proactively,
+   but defer their settings until selected.
    Image generation may use a separate Foundry resource in another region; discover
    it when requested rather than assuming it shares the grading resource.
    Preflight is offline and does not require the full Azure profile. Verify inputs;
@@ -24,9 +45,9 @@ are implemented. Formatting and cache coverage differ from the notebooks.
    output directory, preparation, review and approvals, not silent regeneration.
 3. **Rubric:** extract the scheme and have a teacher approve questions,
    answers and maximum marks.
-4. **Regions:** optionally request Azure suggestions after explicit cost
-   approval. Draw, move, resize, delete and label boxes in a local browser.
-   Save original-image pixel coordinates in `annotations.json` and approve all
+4. **Regions:** ask offline manual boxes or paid Azure suggestions; selected
+   suggestions need separate explicit cost consent. Draw, move, resize, delete
+   and label boxes in a local browser. Save original-image pixel coordinates in `annotations.json` and approve all
    layouts.
 5. **Grading:** preview Azure endpoint/API version/deployments and request estimates,
    then obtain explicit `--confirm-cost`. Extract all students' ID/CLASS/NAME
@@ -51,7 +72,9 @@ are implemented. Formatting and cache coverage differ from the notebooks.
    Roster-assisted OCR and blank filtering do not guarantee correctness. Bounded SDK
    retries may handle transient failures; disclose exhausted errors and obtain fresh
    consent for targeted retry or offer manual marking.
-6. **Optional grouping:** `cluster-answers --exam /private/exam.yaml` and
+6. **Required grouping decision:** ask no grouping (skip), free word-overlap
+   grouping or paid meaning-based grouping (embeddings) before score review.
+   `cluster-answers --exam /private/exam.yaml` and
    `review-grading` default to offline grouping. For embeddings, preview with
    `--preview-embedding` and an optional separate `--model-config`; after explicit
    data/cost consent pass `--confirm-cost --revision` using the preview revision.
@@ -61,9 +84,12 @@ are implemented. Formatting and cache coverage differ from the notebooks.
 7. **Score Review:** A teacher reviews IDs, OCR, exceptions, moderation flags and
    mark overrides in `review-grading`. Roster consistency cannot establish correct
    identity interpretation or other pages' order/completeness; review is mandatory.
-8. **Reports:** reconcile the complete present roster and marks, validate ranges and
-   have the teacher approve final scores and feedback. After reporting, prompt
-   the user if they want to archive or clean intermediate grading runs with `clean`.
+8. **Required output decisions:** after score approval, ask proceed or skip for
+   marked reports, statistics, AI feedback, Word/PPT, visual infographics,
+   Moodle/LMS export and email. Do not execute free reports by default or hide
+   paid choices until requested. Analysis approval is a prerequisite for Office
+   reports and visuals, not a reason to omit their decisions. Before finishing,
+   ask keep outputs (skip cleanup), preview archive, or preview `clean`.
 9. **Distribution:** preview exact recipients, messages and attachments;
    require separate approval immediately before sending.
 

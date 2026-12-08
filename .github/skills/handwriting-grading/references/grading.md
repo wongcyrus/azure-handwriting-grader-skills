@@ -116,7 +116,10 @@
    user-approved `retry-grading`; never add blind retry loops. Retry is previewed and
    separately cost-consented, and preserves manual review history.
 
-3b. **Optional grouping before review**:
+3b. **Required grouping decision before review**:
+    This is a required proceed-or-skip checkpoint: ask no grouping (skip), free
+    word-overlap grouping, or paid meaning-based grouping (embeddings), and wait
+    for an explicit answer. A default is not the teacher's decision.
     `cluster-answers --exam /private/exam.yaml [--threshold 0.82]` and `review-grading`
     default to cached/local lexical grouping with no eager paid network calls.
     For paid embeddings, use `--preview-embedding` and optionally a separate
@@ -218,11 +221,14 @@
    Exit status 1 means discrepancies or an input error; status 0 does not
    mean the teacher has reviewed or approved the work.
 5. After explicit approval in the editor or via `approve-grading --exam
-   /path/to/exam.yaml --confirm-reviewed`, run `report --exam /path/to/exam.yaml`. Inspect the
+   /path/to/exam.yaml --confirm-reviewed`, obtain required proceed-or-skip
+   decisions for marked reports, statistics, AI feedback, Word/PPT, visual
+   infographics, Moodle/LMS export, email and retention. If marked reports were
+   selected, run `report --exam /path/to/exam.yaml`. Inspect the
    workbooks and scored PDFs before sharing. The score workbook maps reviewed
    students to numbered PDFs; samples use ranked score strata. `Answers` and
    `Reasoning` use reviewed text; their `Raw` counterparts retain model output.
-6. For offline overall, class and question statistics run `analytics --exam
+6. If offline overall, class and question statistics were selected, run `analytics --exam
    /path/to/exam.yaml`. It requires current approved scores and writes
    `analytics/statistics.xlsx` and question box-plot PNGs from reviewed marks;
    it makes no AI calls. Box plots use 1.5-IQR whiskers and show outliers,
@@ -230,8 +236,10 @@
    the corresponding overall or per-question pass settings were explicitly
    configured. Per-question thresholds and equality behavior must be set
    before approvals; see configuration.md.
-7. Proactively offer optional **AI qualitative analysis** alongside offline reports.
-   Preview `ai-analysis --exam /private/exam.yaml --model-config /private/config.yaml
+7. Resolve separate required proceed-or-skip decisions for **AI qualitative
+   analysis**, **Word/PPT reports** and **visual infographics**. Explain missing
+   prerequisites instead of silently skipping dependent tasks.
+   If AI analysis was selected, preview `ai-analysis --exam /private/exam.yaml --model-config /private/config.yaml
    --endpoint https://RESOURCE.openai.azure.com --api-version v1`. It sends student
    answers and costs money; add `--confirm-cost` only after consent. Review and
    correct every row in `ai-analysis/review.xlsx`, mark `reviewed=yes`, then explicitly
