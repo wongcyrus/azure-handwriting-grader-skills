@@ -82,9 +82,10 @@ the stage's validation rather than deciding from filenames alone:
 1. Exam configuration, roster, scans and optional attendance determine the
    expected scripts. Attendance review and approval are separate versioned
    records; changing the roster or attendance makes them stale.
-2. Reviewed scan-marker approval and the Azure scan confirmation are checked
-   before a new grading run. Rubric and region approvals bind their respective
-   inputs and reviewed artifacts; grading also checks rubric/region labels.
+2. The teacher checks scan order, page count and layout during region review;
+   there is no separate required scan-marker approval or scan-confirmation gate.
+   Rubric and region approvals bind their respective inputs and reviewed
+   artifacts; grading also checks rubric/region labels.
 3. Original grading saves its input manifest and `results.json` checkpoint
    under `grading/`. A completed results checkpoint can exist before
    `review.xlsx` is published. If review publication failed, a supported

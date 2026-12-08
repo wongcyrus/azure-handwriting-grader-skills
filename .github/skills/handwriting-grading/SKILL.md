@@ -170,7 +170,7 @@ output links directly; do not hide stage failures.
    | `regions/ai_suggestions.json` or `regions/draft.json` (no `regions/approval.json`) | Regions suggested/drafted | `review-regions` (adjust boxes & approve) or `approve-regions` |
    | `regions/approval.json` (no `grading/`) | Regions approved | `grade` (preview first, then `--confirm-cost`) |
    | `grading/id-check.json` reports problems | Metadata ID gate failed | Report exact source PDF pages/scripts for inspection; no answers or completed review workbook. For unchanged inputs, preview separately consented `resume-grading` to re-extract missing/invalid saved metadata and recheck all IDs |
-   | `grading/checkpoint.json` (no `grading/manifest.json`) | Grading interrupted | `resume-grading` (preview first, then `--confirm-cost`) |
+   | `grading/` without `manifest.json` | Incomplete run creation; not resumable | Preserve evidence, inspect the failure, and use a new output directory after correcting the cause; do not overwrite or invent a manifest |
    | `grading/manifest.json`, `results.json` with `completed: false` | Grading interrupted | `resume-grading` (preview first, then `--confirm-cost`) |
    | `grading/manifest.json`, `results.json` with `completed: true` (no `grading/approval.json`) | Grading done (or failed items) | `cluster-answers` (optional) -> `review-grading` (or `retry-grading` if failures) -> approve |
    | `grading/approval.json` | Scores approved | Present Post-Approval Menu: `report`, `analytics`, `ai-analysis` (optional) |

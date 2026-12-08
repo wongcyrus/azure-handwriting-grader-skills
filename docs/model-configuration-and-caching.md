@@ -53,7 +53,10 @@ pricing: {}  # Populate exact deployment rates only after regional pricing revie
 ```
 
 The `one_pass_metadata_ocr` / `one_pass_grading` keys remain supported aliases
-for batch settings. Image-reading stages require image input and structured
+for batch settings, including under `caching.agents`; previews and new manifests
+use canonical `batch_metadata_ocr` / `batch_grading` cache names. Without
+batch-specific flags, enabled generic `ocr` / `grading` caching still applies.
+Image-reading stages require image input and structured
 JSON output; embeddings and image generation require their own deployment
 types. Custom text/vision aliases must declare their underlying model:
 
